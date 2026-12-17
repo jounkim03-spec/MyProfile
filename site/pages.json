@@ -1,6 +1,7 @@
 {
   "baseURL": "https://jounkim03-spec.github.io/MyProfile/",
   "enableGitInfo": false,
+  "timeZone": "Asia/Seoul",
   "themesDir": "themes",
   "timeout": "120s",
   "security": {
