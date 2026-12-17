@@ -44,10 +44,14 @@ slug: educational-web-pacs
 
 정답은 초록, 모델 탐지는 노랑, OpenCV 후보는 파랑으로 구분했습니다. 검토 화면에서는 박스마다 맞음 또는 오검출을 저장하고 이력을 확인할 수 있도록 했습니다.
 
+![원본과 조절 결과를 나란히 표시하고 탐지 박스를 확인하는 PACS 영상 뷰어](/images/pacs/viewer.png)
+
 ### 영상처리와 펜 기능
 팀원이 구현한 CLAHE, 노이즈 제거, 경계 추출 알고리즘을 화면에 연결했습니다. 원본·결과 비교, 관심 영역 선택, 히스토그램과 처리 이력도 제공했습니다.
 
 펜은 설명을 위한 임시 표시로 구현했습니다. 원본 영상은 수정하지 않고, 되돌리기·다시 실행·복사·붙여넣기와 영역 선택 기능을 추가했습니다.
+
+![확대한 영상에 탐지 박스와 빨간색 펜으로 설명을 표시한 화면](/images/pacs/pen-demo.png)
 
 구현 과정에서는 AI 도구의 코드 작성·수정과 오류 분석 지원을 활용했고, 자동 테스트와 화면 확인, 팀 리뷰를 통해 결과를 검증했습니다.
 
@@ -70,10 +74,72 @@ slug: educational-web-pacs
 - 어려웠던 점: 등록 중복 방지와 영상 확대·이동에 따른 좌표 처리, 판정 저장 후 화면 상태 유지가 어려웠습니다.
 - 개선 방향: 다양한 화면 크기와 입력 장치에서도 직접 확인하고, 사용자가 결과를 이해하기 쉬운 안내를 보완하고 싶습니다.
 
-## 코드와 기여 기록
+## 코드 주소와 실행 방법
+
+프로젝트 코드는 팀 GitHub 저장소에 공개했습니다. 제가 담당한 기능의 구현 과정과 수정 내용은 관련 PR에서 확인할 수 있습니다.
+
 - [팀 GitHub 저장소](https://github.com/HyangnamDexter/Team_Project)
+- [실행 방법과 배포 안내](https://github.com/HyangnamDexter/Team_Project#readme)
 - [케이스 등록·목록 화면 PR #27](https://github.com/HyangnamDexter/Team_Project/pull/27)
 - [뷰어·영상처리·검토 기능 PR #29](https://github.com/HyangnamDexter/Team_Project/pull/29)
 - [펜 기능 PR #33](https://github.com/HyangnamDexter/Team_Project/pull/33)
-- [검증 피드백 수정 PR #45](https://github.com/HyangnamDexter/Team_Project/pull/45)
 - [검토 미리보기 수정 PR #49](https://github.com/HyangnamDexter/Team_Project/pull/49)
+
+### 로컬 실행 방법
+
+Python과 Git이 설치된 환경에서 실행할 수 있습니다. 아래 명령은 Windows 명령 프롬프트 기준입니다.
+
+1. 저장소를 내려받고 프로젝트 폴더로 이동합니다.
+
+```bat
+git clone https://github.com/HyangnamDexter/Team_Project.git
+cd Team_Project
+```
+
+2. 가상환경을 만들고 필요한 패키지를 설치합니다.
+
+```bat
+python -m venv venv
+venv\Scripts\activate
+python -m pip install -r requirements.txt
+```
+
+3. 설정 예제 파일을 복사합니다.
+
+```bat
+copy .streamlit\secrets.toml.example .streamlit\secrets.toml
+```
+
+복사한 파일에 Firebase 연동 정보, 서비스 계정 파일 경로와 영상 저장 경로를 입력합니다. 로그인과 케이스 조회를 사용하려면 Firebase 설정과 사용자 계정이 준비되어 있어야 합니다.
+
+4. 앱을 실행합니다.
+
+```bat
+python -m streamlit run app.py
+```
+
+터미널에 표시되는 Local URL을 브라우저에서 열면 됩니다.
+
+### 테스트 실행 방법
+
+다음 명령으로 자동 테스트를 실행할 수 있습니다.
+
+```bat
+python -m pytest -q tests
+```
+
+테스트에는 합성 DICOM과 가짜 DB를 사용했습니다. 등록 화면, 권한, 좌표 계산과 판정 저장 후 화면 상태 등을 확인했습니다.
+
+### 주요 기능 사용 순서
+
+1. 방사선사가 케이스를 등록하고 품질 점검·탐지 결과를 확인합니다.
+2. 관리자가 담당 판독의를 배정합니다.
+3. 판독의가 검토를 시작하고 뷰어를 엽니다.
+4. 탐지 박스, 확대·이동·거리 측정과 영상처리 기능을 사용합니다.
+5. 검토 화면에서 박스 판정과 리포트를 저장하고 검토를 완료합니다.
+
+### 실행 시 참고 사항
+
+Firebase 비밀 설정, 의료 영상과 학습 모델 파일은 공개 저장소에 포함하지 않았습니다. 임플란트 모델 탐지를 실행하려면 별도로 준비한 ONNX 모델의 경로를 설정해야 합니다.
+
+개발 환경과 배포 서버가 같은 Firestore를 사용하는 경우에는 시연용 케이스를 서버 웹 화면에서만 등록하도록 운영했습니다. 영상 파일이 등록한 컴퓨터에 저장되기 때문에, 로컬에서는 화면 확인과 자동 테스트를 중심으로 검증했습니다.
